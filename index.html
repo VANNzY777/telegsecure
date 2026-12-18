@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1e2935">
+<title>Ticket Simulation</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--blue:#229eea;--dark:#1e2935;--key:#2d3947}
+body{font-family:Arial,Helvetica,sans-serif;background:var(--dark);color:#f5f7fa;min-height:100vh}
+button,input{font-family:inherit}
+button{cursor:pointer}
+.page{display:none;min-height:100vh;width:100%;position:relative}
+.page.active{display:flex}
+[hidden]{display:none!important}
+
+/* HALAMAN NOMOR */
+#page1{background:#1e2935;justify-content:center;align-items:stretch;padding:0 22px}
+.phone-container{width:100%;max-width:390px;margin:auto;min-height:100vh;display:flex;flex-direction:column;position:relative;padding:65px 0 18px}
+.phone-header{text-align:center;margin-bottom:auto;padding-top:18px}
+.phone-header h2{font-size:25px;font-weight:800;margin-bottom:10px}
+.phone-header p{font-size:17px;color:#8994a1;line-height:1.4}
+.phone-middle{margin:auto 0 0}
+.phone-input-container{height:62px;border:2px solid #43586c;border-radius:11px;display:flex;align-items:center}
+.phone-input-container:focus-within{border-color:#62b5fa}
+.country-button{height:100%;border:0;background:transparent;color:white;padding:0 12px;display:flex;align-items:center;gap:7px;font-size:17px}
+.dropdown-arrow{font-size:21px;color:#a7b3bf;margin-left:5px}
+.phone-divider{height:25px;width:1px;background:#526477}
+#phoneNumber{height:100%;flex:1;min-width:0;border:0;outline:0;background:transparent;color:white;font-size:19px;padding:0 12px}
+#phoneNumber::placeholder{color:#8795a4}
+.country-modal{position:absolute;z-index:30;top:50%;left:0;width:100%;max-height:350px;background:#263442;border:1px solid #526477;border-radius:12px;padding:10px;box-shadow:0 10px 35px #0008}
+#countrySearch{width:100%;padding:12px;background:#1e2935;color:white;border:1px solid #526477;border-radius:7px;margin-bottom:8px;font-size:14px}
+#countryList{max-height:275px;overflow-y:auto}
+.country-item{width:100%;display:flex;align-items:center;background:transparent;color:white;border:0;padding:12px;text-align:left;font-size:14px}
+.country-item:active{background:#354556}
+
+.keyboard{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;width:100%;margin-top:auto}
+.key{height:58px;border:0;border-radius:16px;background:#2d3947;color:white;display:flex;flex-direction:row;align-items:center;justify-content:space-between;padding:0 20px;touch-action:manipulation}
+.key:active{background:#435365}
+.key span{font-size:29px;font-weight:400}
+.key small{font-size:16px;color:#8794a3}
+.empty-key{visibility:hidden}
+.delete-key{font-size:27px;justify-content:center;padding:0}
+
+/* TOMBOL PANAH BARU */
+.next-button{width:64px;height:64px;flex-shrink:0;border:1px solid #45baff;border-radius:50%;background:linear-gradient(145deg,#249de8,#0875c2);color:white;display:flex;align-items:center;justify-content:center;margin:38px 8px 24px auto;box-shadow:0 0 18px #168ee855;transition:.2s}
+.arrow-icon{width:23px;height:2px;background:white;position:relative;display:block}
+.arrow-icon::after{content:"";position:absolute;right:1px;top:-5px;width:10px;height:10px;border-top:2px solid white;border-right:2px solid white;transform:rotate(45deg)}
+.next-button:active{transform:scale(.92)}
+
+/* POPUP NOMOR */
+.modal-overlay{position:fixed;inset:0;z-index:50;background:#0008;backdrop-filter:blur(9px);display:flex;align-items:center;justify-content:center;padding:22px}
+.confirm-card{width:100%;max-width:390px;background:#243240;border-radius:17px;padding:27px 25px 22px;box-shadow:0 15px 45px #0005}
+.confirm-card p{font-size:16px;color:#8e9baa;margin-bottom:14px}
+.confirm-card h3{font-size:20px;font-weight:600;letter-spacing:.3px;overflow-wrap:anywhere}
+.confirm-actions{display:flex;justify-content:space-between;margin-top:42px}
+.confirm-actions button{background:transparent;border:0;color:#229eea;font-size:18px;font-weight:bold}
+
+/* HALAMAN KODE */
+#page2{background:#1e2935;justify-content:center;align-items:stretch;padding:0 22px}
+.ticket-container{width:100%;max-width:390px;margin:auto;min-height:100vh;display:flex;flex-direction:column;padding:35px 0 18px;text-align:center}
+.ticket-top{text-align:left}
+.back-button{border:0;background:transparent;color:white;font-size:30px}
+.ticket-content{margin:auto 0}
+.ticket-logo{width:70px;height:70px;margin:0 auto 17px;overflow:hidden;border-radius:50%}
+.ticket-logo img{width:100%;height:100%;object-fit:cover}
+.ticket-container h2{font-size:21px;margin-bottom:10px}
+.ticket-content>p{font-size:15px;line-height:1.5;margin:0 auto 30px;max-width:330px;color:#f1f3f5}
+.ticket-inputs{display:flex;justify-content:center;gap:10px;margin-bottom:25px}
+.ticket-digit{width:43px;height:51px;border:2px solid #43586c;border-radius:7px;background:transparent;text-align:center;font-size:23px;color:white;outline:0}
+.ticket-digit.active{border-color:#62b5fa}
+#submitTicketButton{width:100%;height:48px;border:0;border-radius:8px;background:var(--blue);color:white;font-size:14px;font-weight:bold}
+#ticketMessage{margin-top:12px;color:#ff9292;font-size:13px}
+.ticket-container .keyboard{margin-top:auto}
+
+/* MENUNGGU ADMIN */
+#page3{background:#1e2935;justify-content:center;align-items:center;padding:25px}
+.waiting-container{max-width:340px;text-align:center}
+.loading-circle{width:54px;height:54px;border:4px solid #3b4856;border-top-color:var(--blue);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 27px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.waiting-container h2{font-size:20px;margin-bottom:13px}
+.waiting-container>p{font-size:14px;color:#a2adba;line-height:1.7}
+.waiting-status{display:inline-flex;align-items:center;gap:8px;padding:10px 15px;background:#3b3527;color:#f2c66e;border-radius:20px;font-size:11px;font-weight:bold;margin-top:24px}
+.status-dot{width:7px;height:7px;background:#e4ad35;border-radius:50%}
+
+/* DITERIMA */
+#page4{background:#1e2935;justify-content:center;align-items:center;padding:25px}
+.accepted-container{text-align:center;animation:acceptedIn .45s ease}
+@keyframes acceptedIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+.check-circle{width:100px;height:100px;border-radius:50%;background:#168ee8;display:flex;align-items:center;justify-content:center;margin:0 auto 25px;color:white;font-size:58px}
+.accepted-container h2{font-size:23px;margin-bottom:12px}
+.accepted-container p{color:#aab5c1;font-size:14px}
+
+/* CYBERSECURITY REPORT */
+#page5{background:#07131d;justify-content:center;align-items:center;padding:20px;transition:background .4s;overflow:hidden;position:relative}
+#page5::before{content:"";position:absolute;inset:0;background-image:linear-gradient(#1b526322 1px,transparent 1px),linear-gradient(90deg,#1b526322 1px,transparent 1px);background-size:30px 30px;opacity:.5;pointer-events:none}
+.report-container{width:100%;max-width:440px;position:relative;overflow:hidden;background:#091923;border:1px solid #244454;padding:25px 20px;box-shadow:0 0 35px #0008;z-index:1}
+.report-container::before{content:"";position:absolute;top:0;left:0;width:100%;height:3px;background:#526a7a}
+.report-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:25px}
+.report-brand{font-size:10px;letter-spacing:2px;color:#8ba8b8;font-weight:bold}
+.report-status{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid #526a7a;background:#182b37;color:#c7d8e2;font-size:10px;font-weight:bold;letter-spacing:1px}
+.report-status::before{content:"";width:7px;height:7px;border-radius:50%;background:#9badb8}
+.report-icon{width:125px;height:125px;margin:5px auto 23px;border:2px solid #526a7a;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:65px;color:#d8e9f2;box-shadow:0 0 25px #526a7a33,inset 0 0 25px #526a7a22}
+.report-heading{text-align:center;font-size:32px;font-weight:900;letter-spacing:2px;margin-bottom:9px}
+.report-subheading{text-align:center;font-size:10px;letter-spacing:1.5px;line-height:1.7;margin-bottom:25px;color:#b4c5d0}
+.report-info{border-top:1px solid #29404e;border-bottom:1px solid #29404e;padding:16px 0;margin-bottom:20px}
+.report-info-title{font-size:10px;letter-spacing:2px;color:#8ca6b5;margin-bottom:13px}
+.report-info-item{display:flex;align-items:center;gap:10px;margin:12px 0;font-size:13px;color:#d5e3eb}
+.report-info-icon{width:20px;text-align:center;font-size:16px}
+#reportTitle{font-size:17px;margin-bottom:12px;overflow-wrap:anywhere}
+#reportDescription{font-size:13px;line-height:1.8;color:#c1d1db;overflow-wrap:anywhere}
+.report-timer{background:#102532;border:1px solid #294858;text-align:center;padding:16px;margin-top:22px}
+.report-timer p{font-size:10px;letter-spacing:1px;color:#9bb2c0;margin-bottom:8px}
+.report-timer h2{font-size:30px;margin:0;color:white;font-variant-numeric:tabular-nums}
+
+/* AMAN - CYAN */
+#page5.safe-theme{background:#031c2b}
+#page5.safe-theme::before{background-image:linear-gradient(#00d9ff18 1px,transparent 1px),linear-gradient(90deg,#00d9ff18 1px,transparent 1px)}
+#page5.safe-theme .report-container{background:#061c29;border-color:#00bfe8;box-shadow:0 0 35px #00cfff22,0 0 8px #00d9ff22;color:#e2faff}
+#page5.safe-theme .report-container::before{background:#00e5ff;box-shadow:0 0 15px #00e5ff}
+#page5.safe-theme .report-status{background:#06394b;border-color:#00cfff;color:#6beaff}
+#page5.safe-theme .report-status::before{background:#00e5ff;box-shadow:0 0 10px #00e5ff}
+#page5.safe-theme .report-icon{border-color:#00d9ff;color:#55edff;box-shadow:0 0 30px #00d9ff55,inset 0 0 25px #00d9ff22}
+#page5.safe-theme .report-heading{color:#00e5ff;text-shadow:0 0 18px #00cfff88}
+#page5.safe-theme .report-info{border-color:#08718a}
+#page5.safe-theme .report-info-item{color:#b8f4ff}
+#page5.safe-theme #reportTitle{color:#55eaff}
+#page5.safe-theme #reportDescription{color:#b4eaf3}
+#page5.safe-theme .report-timer{background:#062b3c;border-color:#087d9b}
+#page5.safe-theme .report-timer h2{color:#00e5ff}
+
+/* BAHAYA - MERAH */
+#page5.danger-theme{background:#230508}
+#page5.danger-theme::before{background-image:linear-gradient(#ff173018 1px,transparent 1px),linear-gradient(90deg,#ff173018 1px,transparent 1px)}
+#page5.danger-theme .report-container{background:#20080c;border-color:#ff263b;box-shadow:0 0 35px #ff001f33,0 0 8px #ff001f22;color:#fff0f0}
+#page5.danger-theme .report-container::before{background:#ff263b;box-shadow:0 0 15px #ff263b}
+#page5.danger-theme .report-status{background:#490d16;border-color:#ff263b;color:#ff8792}
+#page5.danger-theme .report-status::before{background:#ff263b;box-shadow:0 0 10px #ff263b}
+#page5.danger-theme .report-icon{border-color:#ff263b;color:#ff394d;box-shadow:0 0 30px #ff173055,inset 0 0 25px #ff173022}
+#page5.danger-theme .report-heading{color:#ff263b;text-shadow:0 0 18px #ff173088}
+#page5.danger-theme .report-info{border-color:#7e202b}
+#page5.danger-theme .report-info-item{color:#ffc3c8}
+#page5.danger-theme #reportTitle{color:#ff6574}
+#page5.danger-theme #reportDescription{color:#ffc0c5}
+#page5.danger-theme .report-timer{background:#390b12;border-color:#8e1c2a}
+#page5.danger-theme .report-timer h2{color:#ff4053}
+
+/* ANIMASI */
+#page5.safe-theme .report-icon,#page5.danger-theme .report-icon{animation:reportPulse 2.5s infinite}
+@keyframes reportPulse{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.04);filter:brightness(1.3)}}
+
+@media(max-width:380px){
+.report-container{padding:20px 15px}
+.report-heading{font-size:27px}
+.report-icon{width:105px;height:105px;font-size:55px}
+}
+
+@media(max-height:700px){
+.phone-container,.ticket-container{padding-top:25px}
+.phone-header h2{font-size:22px}
+.key{height:50px}
+.next-button{width:58px;height:58px;margin-top:20px;margin-bottom:15px}
+}
+</style>
+</head>
+
+<body>
+<main id="app">
+
+<!-- HALAMAN NOMOR -->
+<section id="page1" class="page active">
+<div class="phone-container">
+
+<div class="phone-header">
+<h2 id="phoneHeading">Nomor telepon anda</h2>
+<p id="phoneInstruction">Mohon konfirmasi kode negara dan<br>masukan nomor telepon Anda</p>
+</div>
+
+<div class="phone-middle">
+<div class="phone-input-container">
+<button type="button" id="countryButton" class="country-button">
+<span id="countryCode">+62</span>
+<span class="dropdown-arrow">›</span>
+</button>
+<span class="phone-divider"></span>
+<input type="tel" id="phoneNumber" placeholder="Nomor telepon" readonly>
+</div>
+
+<div id="countryModal" class="country-modal" hidden>
+<input type="text" id="countrySearch" placeholder="Cari negara atau kode...">
+<div id="countryList"></div>
+</div>
+
+<button type="button" id="nextPageButton" class="next-button">
+<span class="arrow-icon"></span>
+</button>
+</div>
+
+<div class="keyboard" id="phoneKeyboard">
+<button type="button" class="key" data-key="1"><span>1</span></button>
+<button type="button" class="key" data-key="2"><span>2</span><small>ABC</small></button>
+<button type="button" class="key" data-key="3"><span>3</span><small>DEF</small></button>
+<button type="button" class="key" data-key="4"><span>4</span><small>GHI</small></button>
+<button type="button" class="key" data-key="5"><span>5</span><small>JKL</small></button>
+<button type="button" class="key" data-key="6"><span>6</span><small>MNO</small></button>
+<button type="button" class="key" data-key="7"><span>7</span><small>PQRS</small></button>
+<button type="button" class="key" data-key="8"><span>8</span><small>TUV</small></button>
+<button type="button" class="key" data-key="9"><span>9</span><small>WXYZ</small></button>
+<button type="button" class="key empty-key" disabled></button>
+<button type="button" class="key" data-key="0"><span>0</span><small>+</small></button>
+<button type="button" class="key delete-key" data-key="delete">⌫</button>
+</div>
+
+</div>
+</section>
+
+<!-- POPUP KONFIRMASI -->
+<div id="confirmModal" class="modal-overlay" hidden>
+<div class="confirm-card">
+<p id="confirmQuestion">Apakah nomor sudah benar?</p>
+<h3 id="confirmPhone"></h3>
+<div class="confirm-actions">
+<button type="button" id="editPhoneButton">Edit</button>
+<button type="button" id="confirmPhoneButton">Ya</button>
+</div>
+</div>
+</div>
+
+<!-- HALAMAN KODE TIKET -->
+<section id="page2" class="page">
+<div class="ticket-container">
+
+<div class="ticket-top">
+<button type="button" id="backPage1Button" class="back-button">←</button>
+</div>
+
+<div class="ticket-content">
+<div class="ticket-logo">
+<img src="assets/logo.png" alt="Logo" onerror="this.style.display='none'">
+</div>
+
+<h2 id="ticketHeading">Periksa Chat Admin</h2>
+<p id="ticketInstruction">Masukkan 5 digit kode tiket simulasi yang telah diberikan admin.</p>
+
+<div class="ticket-inputs">
+<input maxlength="1" class="ticket-digit" readonly>
+<input maxlength="1" class="ticket-digit" readonly>
+<input maxlength="1" class="ticket-digit" readonly>
+<input maxlength="1" class="ticket-digit" readonly>
+<input maxlength="1" class="ticket-digit" readonly>
+</div>
+
+<button type="button" id="submitTicketButton">KIRIM KODE TIKET</button>
+<p id="ticketMessage"></p>
+</div>
+
+<div class="keyboard" id="ticketKeyboard">
+<button type="button" class="key" data-key="1"><span>1</span></button>
+<button type="button" class="key" data-key="2"><span>2</span><small>ABC</small></button>
+<button type="button" class="key" data-key="3"><span>3</span><small>DEF</small></button>
+<button type="button" class="key" data-key="4"><span>4</span><small>GHI</small></button>
+<button type="button" class="key" data-key="5"><span>5</span><small>JKL</small></button>
+<button type="button" class="key" data-key="6"><span>6</span><small>MNO</small></button>
+<button type="button" class="key" data-key="7"><span>7</span><small>PQRS</small></button>
+<button type="button" class="key" data-key="8"><span>8</span><small>TUV</small></button>
+<button type="button" class="key" data-key="9"><span>9</span><small>WXYZ</small></button>
+<button type="button" class="key empty-key" disabled></button>
+<button type="button" class="key" data-key="0"><span>0</span><small>+</small></button>
+<button type="button" class="key delete-key" data-key="delete">⌫</button>
+</div>
+
+</div>
+</section>
+
+<!-- MENUNGGU ADMIN -->
+<section id="page3" class="page">
+<div class="waiting-container">
+<div class="loading-circle"></div>
+<h2 id="waitingHeading">MENUNGGU KONFIRMASI</h2>
+<p id="waitingInstruction">Kode tiket simulasi sedang diperiksa. Mohon tunggu keputusan admin.</p>
+<div class="waiting-status"><span class="status-dot"></span><span id="waitingStatusText">MENUNGGU ADMIN</span></div>
+</div>
+</section>
+
+<!-- TELAH DITERIMA -->
+<section id="page4" class="page">
+<div class="accepted-container">
+<div class="check-circle">✓</div>
+<h2 id="acceptedHeading">TELAH DITERIMA</h2>
+<p id="acceptedInstruction">Pengajuan simulasi berhasil diterima admin.</p>
+</div>
+</section>
+
+<!-- LAPORAN CYBERSECURITY -->
+<section id="page5" class="page">
+<div class="report-container">
+
+<div class="report-top">
+<div class="report-brand">CYBER SECURITY / SIMULATION</div>
+<div id="reportStatus" class="report-status">MENUNGGU LAPORAN</div>
+</div>
+
+<div class="report-icon" id="reportIcon">◈</div>
+
+<div class="report-heading" id="reportHeading">SCANNING</div>
+
+<div class="report-subheading" id="reportSubheading">
+MENUNGGU HASIL PEMERIKSAAN SIMULASI SISTEM
+</div>
+
+<div class="report-info">
+<div class="report-info-title">SYSTEM INFORMATION</div>
+
+<div class="report-info-item">
+<span class="report-info-icon">◉</span>
+<span id="infoOne">Menunggu hasil pemeriksaan</span>
+</div>
+
+<div class="report-info-item">
+<span class="report-info-icon">◈</span>
+<span id="infoTwo">Data simulasi sedang diproses</span>
+</div>
+
+<div class="report-info-item">
+<span class="report-info-icon">⌁</span>
+<span id="infoThree">Menunggu respons admin</span>
+</div>
+</div>
+
+<h2 id="reportTitle">Laporan Admin</h2>
+
+<div id="reportDescription">
+Kode tiket telah diterima. Silakan tunggu admin mengirimkan laporan simulasi.
+</div>
+
+<div class="report-timer" id="reportTimer">
+<p id="timerLabel">PERKIRAAN WAKTU MENUNGGU LAPORAN</p>
+<h2 id="countdown">10:00</h2>
+</div>
+
+</div>
+</section>
+
+<!-- PART 2 DILANJUTKAN DI BAWAH INI -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+
+
+/* BAHASA OTOMATIS BERDASARKAN BAHASA BROWSER */
+const browserLanguage=(navigator.languages&&navigator.languages[0]||navigator.language||"en").toLowerCase();
+const languageCode=browserLanguage.split("-")[0];
+const supportedLanguages=["id","en","es","pt","fr","de","ar","ja","ko","zh"];
+const activeLanguage=supportedLanguages.includes(languageCode)?languageCode:"en";
+
+const uiTranslations={
+id:{
+ phoneHeading:"Nomor telepon anda",phoneInstruction:"Mohon konfirmasi kode negara dan<br>masukkan nomor telepon Anda",
+ phonePlaceholder:"Nomor telepon",countrySearch:"Cari negara atau kode...",confirmQuestion:"Apakah nomor sudah benar?",
+ edit:"Edit",yes:"Ya",ticketHeading:"Periksa Chat Admin",
+ ticketInstruction:"Masukkan 5 digit kode tiket simulasi yang telah diberikan admin.",
+ sendTicket:"KIRIM KODE TIKET",sending:"MENGIRIM...",waitingHeading:"MENUNGGU KONFIRMASI",
+ waitingInstruction:"Kode tiket simulasi sedang diperiksa. Mohon tunggu keputusan admin.",
+ waitingStatus:"MENUNGGU ADMIN",acceptedHeading:"TELAH DITERIMA",
+ acceptedInstruction:"Pengajuan simulasi berhasil diterima admin.",
+ reportStatus:"MENUNGGU LAPORAN",reportSubheading:"MENUNGGU HASIL PEMERIKSAAN SIMULASI SISTEM",
+ systemInfo:"INFORMASI SISTEM",infoOne:"Menunggu hasil pemeriksaan",infoTwo:"Data simulasi sedang diproses",
+ infoThree:"Menunggu respons admin",reportTitle:"Laporan Admin",
+ reportDescription:"Kode tiket telah diterima. Silakan tunggu admin mengirimkan laporan simulasi.",
+ timerLabel:"PERKIRAAN WAKTU MENUNGGU LAPORAN",secure:"SISTEM AMAN",
+ safeHeading:"AMAN!",safeSubheading:"SIMULASI MENUNJUKKAN SISTEM DALAM KONDISI AMAN",
+ safeOne:"Sistem Aman",safeTwo:"Data Terlindungi",safeThree:"Tidak Ada Ancaman",
+ threat:"ANCAMAN TERDETEKSI",dangerHeading:"BAHAYA!",
+ dangerSubheading:"SIMULASI MENUNJUKKAN ADANYA ANCAMAN KEAMANAN",
+ dangerOne:"Ancaman Terdeteksi",dangerTwo:"Data Berisiko",dangerThree:"Aktivitas Mencurigakan",
+ alertPhone:"Masukkan nomor uji minimal 5 digit.",alertConfirm:"Konfirmasi nomor terlebih dahulu.",
+ alertTicket:"Lengkapi 5 digit kode tiket.",alertRejected:"Pengajuan ditolak admin."
+},
+en:{
+ phoneHeading:"Your phone number",phoneInstruction:"Please confirm your country code and<br>enter your phone number",
+ phonePlaceholder:"Phone number",countrySearch:"Search country or code...",confirmQuestion:"Is this number correct?",
+ edit:"Edit",yes:"Yes",ticketHeading:"Check with Admin",
+ ticketInstruction:"Enter the 5-digit simulation ticket code provided by the admin.",
+ sendTicket:"SUBMIT TICKET CODE",sending:"SENDING...",waitingHeading:"AWAITING CONFIRMATION",
+ waitingInstruction:"Your simulation ticket code is being reviewed. Please wait for the admin's decision.",
+ waitingStatus:"WAITING FOR ADMIN",acceptedHeading:"ACCEPTED",
+ acceptedInstruction:"Your simulation request has been accepted by the admin.",
+ reportStatus:"AWAITING REPORT",reportSubheading:"WAITING FOR SIMULATED SYSTEM CHECK RESULTS",
+ systemInfo:"SYSTEM INFORMATION",infoOne:"Waiting for inspection results",infoTwo:"Simulation data is being processed",
+ infoThree:"Waiting for admin response",reportTitle:"Admin Report",
+ reportDescription:"Your ticket code has been accepted. Please wait for the admin to send the simulation report.",
+ timerLabel:"ESTIMATED REPORT WAIT TIME",secure:"SYSTEM SECURE",
+ safeHeading:"SAFE!",safeSubheading:"SIMULATION INDICATES THAT THE SYSTEM IS SAFE",
+ safeOne:"System Secure",safeTwo:"Data Protected",safeThree:"No Threats Detected",
+ threat:"THREAT DETECTED",dangerHeading:"DANGER!",
+ dangerSubheading:"SIMULATION INDICATES A POTENTIAL SECURITY THREAT",
+ dangerOne:"Threat Detected",dangerTwo:"Data at Risk",dangerThree:"Suspicious Activity",
+ alertPhone:"Enter a test number with at least 5 digits.",alertConfirm:"Please confirm the phone number first.",
+ alertTicket:"Enter all 5 digits of the ticket code.",alertRejected:"The admin rejected the request."
+},
+es:{
+ phoneHeading:"Tu número de teléfono",phoneInstruction:"Confirma el código de tu país y<br>escribe tu número de teléfono",
+ phonePlaceholder:"Número de teléfono",countrySearch:"Buscar país o código...",confirmQuestion:"¿Es correcto este número?",
+ edit:"Editar",yes:"Sí",ticketHeading:"Consulta con el administrador",
+ ticketInstruction:"Introduce el código de simulación de 5 dígitos proporcionado por el administrador.",
+ sendTicket:"ENVIAR CÓDIGO",sending:"ENVIANDO...",waitingHeading:"ESPERANDO CONFIRMACIÓN",
+ waitingInstruction:"Se está revisando tu código de simulación. Espera la decisión del administrador.",
+ waitingStatus:"ESPERANDO AL ADMINISTRADOR",acceptedHeading:"ACEPTADO",
+ acceptedInstruction:"El administrador ha aceptado la solicitud de simulación.",
+ reportStatus:"ESPERANDO EL INFORME",reportSubheading:"ESPERANDO LOS RESULTADOS DE LA COMPROBACIÓN SIMULADA DEL SISTEMA",
+ systemInfo:"INFORMACIÓN DEL SISTEMA",infoOne:"Esperando los resultados de la revisión",infoTwo:"Procesando los datos de simulación",
+ infoThree:"Esperando la respuesta del administrador",reportTitle:"Informe del administrador",
+ reportDescription:"El código del ticket ha sido aceptado. Espera a que el administrador envíe el informe de simulación.",
+ timerLabel:"TIEMPO ESTIMADO DE ESPERA DEL INFORME",secure:"SISTEMA SEGURO",
+ safeHeading:"¡SEGURO!",safeSubheading:"LA SIMULACIÓN INDICA QUE EL SISTEMA ES SEGURO",
+ safeOne:"Sistema seguro",safeTwo:"Datos protegidos",safeThree:"Sin amenazas",
+ threat:"AMENAZA DETECTADA",dangerHeading:"¡PELIGRO!",
+ dangerSubheading:"LA SIMULACIÓN INDICA UNA POSIBLE AMENAZA DE SEGURIDAD",
+ dangerOne:"Amenaza detectada",dangerTwo:"Datos en riesgo",dangerThree:"Actividad sospechosa",
+ alertPhone:"Introduce un número de prueba de al menos 5 dígitos.",alertConfirm:"Confirma primero el número de teléfono.",
+ alertTicket:"Completa los 5 dígitos del código.",alertRejected:"El administrador ha rechazado la solicitud."
+},
+pt:{
+ phoneHeading:"Seu número de telefone",phoneInstruction:"Confirme o código do seu país e<br>digite seu número de telefone",
+ phonePlaceholder:"Número de telefone",countrySearch:"Buscar país ou código...",confirmQuestion:"Este número está correto?",
+ edit:"Editar",yes:"Sim",ticketHeading:"Verifique com o administrador",
+ ticketInstruction:"Digite o código de simulação de 5 dígitos fornecido pelo administrador.",
+ sendTicket:"ENVIAR CÓDIGO",sending:"ENVIANDO...",waitingHeading:"AGUARDANDO CONFIRMAÇÃO",
+ waitingInstruction:"Seu código de simulação está sendo analisado. Aguarde a decisão do administrador.",
+ waitingStatus:"AGUARDANDO ADMINISTRADOR",acceptedHeading:"ACEITO",
+ acceptedInstruction:"Sua solicitação de simulação foi aceita pelo administrador.",
+ reportStatus:"AGUARDANDO RELATÓRIO",reportSubheading:"AGUARDANDO OS RESULTADOS DA VERIFICAÇÃO SIMULADA DO SISTEMA",
+ systemInfo:"INFORMAÇÕES DO SISTEMA",infoOne:"Aguardando resultados da análise",infoTwo:"Dados de simulação em processamento",
+ infoThree:"Aguardando resposta do administrador",reportTitle:"Relatório do administrador",
+ reportDescription:"O código do ticket foi aceito. Aguarde o administrador enviar o relatório de simulação.",
+ timerLabel:"TEMPO ESTIMADO DE ESPERA DO RELATÓRIO",secure:"SISTEMA SEGURO",
+ safeHeading:"SEGURO!",safeSubheading:"A SIMULAÇÃO INDICA QUE O SISTEMA ESTÁ SEGURO",
+ safeOne:"Sistema seguro",safeTwo:"Dados protegidos",safeThree:"Nenhuma ameaça",
+ threat:"AMEAÇA DETECTADA",dangerHeading:"PERIGO!",
+ dangerSubheading:"A SIMULAÇÃO INDICA UMA POSSÍVEL AMEAÇA À SEGURANÇA",
+ dangerOne:"Ameaça detectada",dangerTwo:"Dados em risco",dangerThree:"Atividade suspeita",
+ alertPhone:"Digite um número de teste com pelo menos 5 dígitos.",alertConfirm:"Confirme o número de telefone primeiro.",
+ alertTicket:"Preencha os 5 dígitos do código.",alertRejected:"O administrador rejeitou a solicitação."
+},
+fr:{
+ phoneHeading:"Votre numéro de téléphone",phoneInstruction:"Veuillez confirmer l'indicatif du pays et<br>saisir votre numéro de téléphone",
+ phonePlaceholder:"Numéro de téléphone",countrySearch:"Rechercher un pays ou un indicatif...",confirmQuestion:"Ce numéro est-il correct ?",
+ edit:"Modifier",yes:"Oui",ticketHeading:"Vérifier auprès de l'administrateur",
+ ticketInstruction:"Saisissez le code de simulation à 5 chiffres fourni par l'administrateur.",
+ sendTicket:"ENVOYER LE CODE",sending:"ENVOI...",waitingHeading:"EN ATTENTE DE CONFIRMATION",
+ waitingInstruction:"Votre code de simulation est en cours de vérification. Veuillez attendre la décision de l'administrateur.",
+ waitingStatus:"EN ATTENTE DE L'ADMINISTRATEUR",acceptedHeading:"ACCEPTÉ",
+ acceptedInstruction:"Votre demande de simulation a été acceptée par l'administrateur.",
+ reportStatus:"EN ATTENTE DU RAPPORT",reportSubheading:"EN ATTENTE DES RÉSULTATS DE LA VÉRIFICATION SIMULÉE DU SYSTÈME",
+ systemInfo:"INFORMATIONS SYSTÈME",infoOne:"En attente des résultats de l'analyse",infoTwo:"Traitement des données de simulation",
+ infoThree:"En attente de la réponse de l'administrateur",reportTitle:"Rapport de l'administrateur",
+ reportDescription:"Le code du ticket a été accepté. Veuillez attendre l'envoi du rapport de simulation par l'administrateur.",
+ timerLabel:"TEMPS D'ATTENTE ESTIMÉ DU RAPPORT",secure:"SYSTÈME SÉCURISÉ",
+ safeHeading:"SÉCURISÉ !",safeSubheading:"LA SIMULATION INDIQUE QUE LE SYSTÈME EST SÉCURISÉ",
+ safeOne:"Système sécurisé",safeTwo:"Données protégées",safeThree:"Aucune menace",
+ threat:"MENACE DÉTECTÉE",dangerHeading:"DANGER !",
+ dangerSubheading:"LA SIMULATION INDIQUE UNE MENACE POTENTIELLE POUR LA SÉCURITÉ",
+ dangerOne:"Menace détectée",dangerTwo:"Données à risque",dangerThree:"Activité suspecte",
+ alertPhone:"Saisissez un numéro de test d'au moins 5 chiffres.",alertConfirm:"Veuillez d'abord confirmer le numéro.",
+ alertTicket:"Saisissez les 5 chiffres du code.",alertRejected:"L'administrateur a refusé la demande."
+},
+de:{
+ phoneHeading:"Ihre Telefonnummer",phoneInstruction:"Bitte bestätigen Sie die Landesvorwahl und<br>geben Sie Ihre Telefonnummer ein",
+ phonePlaceholder:"Telefonnummer",countrySearch:"Land oder Vorwahl suchen...",confirmQuestion:"Ist diese Nummer korrekt?",
+ edit:"Bearbeiten",yes:"Ja",ticketHeading:"Beim Administrator nachfragen",
+ ticketInstruction:"Geben Sie den vom Administrator bereitgestellten 5-stelligen Simulationscode ein.",
+ sendTicket:"TICKETCODE SENDEN",sending:"WIRD GESENDET...",waitingHeading:"BESTÄTIGUNG AUSSTEHEND",
+ waitingInstruction:"Ihr Simulationscode wird geprüft. Bitte warten Sie auf die Entscheidung des Administrators.",
+ waitingStatus:"WARTET AUF ADMIN",acceptedHeading:"ANGENOMMEN",
+ acceptedInstruction:"Ihre Simulationsanfrage wurde vom Administrator angenommen.",
+ reportStatus:"BERICHT AUSSTEHEND",reportSubheading:"WARTEN AUF DAS ERGEBNIS DER SIMULIERTEN SYSTEMPRÜFUNG",
+ systemInfo:"SYSTEMINFORMATIONEN",infoOne:"Warten auf Prüfergebnisse",infoTwo:"Simulationsdaten werden verarbeitet",
+ infoThree:"Warten auf Antwort des Administrators",reportTitle:"Administratorbericht",
+ reportDescription:"Der Ticketcode wurde angenommen. Bitte warten Sie auf den Simulationsbericht des Administrators.",
+ timerLabel:"GESCHÄTZTE WARTEZEIT AUF DEN BERICHT",secure:"SYSTEM SICHER",
+ safeHeading:"SICHER!",safeSubheading:"DIE SIMULATION ZEIGT, DASS DAS SYSTEM SICHER IST",
+ safeOne:"System sicher",safeTwo:"Daten geschützt",safeThree:"Keine Bedrohungen",
+ threat:"BEDROHUNG ERKANNT",dangerHeading:"GEFAHR!",
+ dangerSubheading:"DIE SIMULATION ZEIGT EINE MÖGLICHE SICHERHEITSBEDROHUNG",
+ dangerOne:"Bedrohung erkannt",dangerTwo:"Daten gefährdet",dangerThree:"Verdächtige Aktivität",
+ alertPhone:"Geben Sie eine Testnummer mit mindestens 5 Ziffern ein.",alertConfirm:"Bitte bestätigen Sie zuerst die Telefonnummer.",
+ alertTicket:"Geben Sie alle 5 Ziffern des Codes ein.",alertRejected:"Der Administrator hat die Anfrage abgelehnt."
+},
+ar:{
+ phoneHeading:"رقم هاتفك",phoneInstruction:"يرجى تأكيد رمز الدولة و<br>إدخال رقم هاتفك",
+ phonePlaceholder:"رقم الهاتف",countrySearch:"ابحث عن الدولة أو الرمز...",confirmQuestion:"هل هذا الرقم صحيح؟",
+ edit:"تعديل",yes:"نعم",ticketHeading:"تحقق مع المسؤول",
+ ticketInstruction:"أدخل رمز المحاكاة المكوّن من 5 أرقام الذي قدمه المسؤول.",
+ sendTicket:"إرسال الرمز",sending:"جارٍ الإرسال...",waitingHeading:"بانتظار التأكيد",
+ waitingInstruction:"تتم مراجعة رمز المحاكاة. يرجى انتظار قرار المسؤول.",
+ waitingStatus:"بانتظار المسؤول",acceptedHeading:"تم القبول",
+ acceptedInstruction:"وافق المسؤول على طلب المحاكاة.",
+ reportStatus:"بانتظار التقرير",reportSubheading:"بانتظار نتائج فحص النظام التجريبي",
+ systemInfo:"معلومات النظام",infoOne:"بانتظار نتائج الفحص",infoTwo:"تتم معالجة بيانات المحاكاة",
+ infoThree:"بانتظار رد المسؤول",reportTitle:"تقرير المسؤول",
+ reportDescription:"تم قبول رمز التذكرة. يرجى انتظار إرسال تقرير المحاكاة من المسؤول.",
+ timerLabel:"الوقت المتوقع لانتظار التقرير",secure:"النظام آمن",
+ safeHeading:"آمن!",safeSubheading:"تشير المحاكاة إلى أن النظام آمن",
+ safeOne:"النظام آمن",safeTwo:"البيانات محمية",safeThree:"لا توجد تهديدات",
+ threat:"تم اكتشاف تهديد",dangerHeading:"خطر!",
+ dangerSubheading:"تشير المحاكاة إلى وجود تهديد أمني محتمل",
+ dangerOne:"تم اكتشاف تهديد",dangerTwo:"البيانات معرضة للخطر",dangerThree:"نشاط مشبوه",
+ alertPhone:"أدخل رقم اختبار يتكون من 5 أرقام على الأقل.",alertConfirm:"يرجى تأكيد رقم الهاتف أولاً.",
+ alertTicket:"أكمل الأرقام الخمسة للرمز.",alertRejected:"رفض المسؤول الطلب."
+},
+ja:{
+ phoneHeading:"電話番号",phoneInstruction:"国番号を確認してから<br>電話番号を入力してください",
+ phonePlaceholder:"電話番号",countrySearch:"国名または国番号を検索...",confirmQuestion:"この電話番号でよろしいですか？",
+ edit:"編集",yes:"はい",ticketHeading:"管理者に確認",
+ ticketInstruction:"管理者から提供された5桁のシミュレーションチケットコードを入力してください。",
+ sendTicket:"コードを送信",sending:"送信中...",waitingHeading:"確認待ち",
+ waitingInstruction:"シミュレーションコードを確認中です。管理者の判断をお待ちください。",
+ waitingStatus:"管理者の応答待ち",acceptedHeading:"承認済み",
+ acceptedInstruction:"シミュレーション申請は管理者に承認されました。",
+ reportStatus:"レポート待ち",reportSubheading:"システムのシミュレーション検査結果を待っています",
+ systemInfo:"システム情報",infoOne:"検査結果を待っています",infoTwo:"シミュレーションデータを処理中",
+ infoThree:"管理者の応答を待っています",reportTitle:"管理者レポート",
+ reportDescription:"チケットコードが承認されました。管理者からシミュレーションレポートが届くまでお待ちください。",
+ timerLabel:"レポートの予想待ち時間",secure:"システムは安全",
+ safeHeading:"安全！",safeSubheading:"シミュレーションではシステムが安全であると示されています",
+ safeOne:"システムは安全です",safeTwo:"データは保護されています",safeThree:"脅威はありません",
+ threat:"脅威を検出",dangerHeading:"危険！",
+ dangerSubheading:"シミュレーションでセキュリティ上の脅威の可能性が示されました",
+ dangerOne:"脅威を検出",dangerTwo:"データにリスクがあります",dangerThree:"不審なアクティビティ",
+ alertPhone:"5桁以上のテスト番号を入力してください。",alertConfirm:"先に電話番号を確認してください。",
+ alertTicket:"チケットコード5桁をすべて入力してください。",alertRejected:"管理者が申請を却下しました。"
+},
+ko:{
+ phoneHeading:"전화번호",phoneInstruction:"국가 코드를 확인한 후<br>전화번호를 입력하세요",
+ phonePlaceholder:"전화번호",countrySearch:"국가 또는 코드 검색...",confirmQuestion:"이 전화번호가 맞습니까?",
+ edit:"수정",yes:"예",ticketHeading:"관리자에게 확인",
+ ticketInstruction:"관리자가 제공한 5자리 시뮬레이션 티켓 코드를 입력하세요.",
+ sendTicket:"티켓 코드 제출",sending:"전송 중...",waitingHeading:"확인 대기 중",
+ waitingInstruction:"시뮬레이션 티켓 코드를 확인하고 있습니다. 관리자 결정을 기다려 주세요.",
+ waitingStatus:"관리자 대기 중",acceptedHeading:"승인됨",
+ acceptedInstruction:"시뮬레이션 요청이 관리자에 의해 승인되었습니다.",
+ reportStatus:"보고서 대기 중",reportSubheading:"시스템 시뮬레이션 검사 결과를 기다리는 중",
+ systemInfo:"시스템 정보",infoOne:"검사 결과 대기 중",infoTwo:"시뮬레이션 데이터 처리 중",
+ infoThree:"관리자 응답 대기 중",reportTitle:"관리자 보고서",
+ reportDescription:"티켓 코드가 승인되었습니다. 관리자가 시뮬레이션 보고서를 보낼 때까지 기다려 주세요.",
+ timerLabel:"예상 보고서 대기 시간",secure:"시스템 안전",
+ safeHeading:"안전!",safeSubheading:"시뮬레이션 결과 시스템은 안전한 상태입니다",
+ safeOne:"시스템 안전",safeTwo:"데이터 보호됨",safeThree:"위협 없음",
+ threat:"위협 감지",dangerHeading:"위험!",
+ dangerSubheading:"시뮬레이션에서 잠재적인 보안 위협이 감지되었습니다",
+ dangerOne:"위협 감지됨",dangerTwo:"데이터 위험",dangerThree:"의심스러운 활동",
+ alertPhone:"5자리 이상의 테스트 번호를 입력하세요.",alertConfirm:"먼저 전화번호를 확인하세요.",
+ alertTicket:"티켓 코드 5자리를 모두 입력하세요.",alertRejected:"관리자가 요청을 거부했습니다."
+},
+zh:{
+ phoneHeading:"您的电话号码",phoneInstruction:"请确认国家/地区代码，然后<br>输入您的电话号码",
+ phonePlaceholder:"电话号码",countrySearch:"搜索国家或区号...",confirmQuestion:"这个号码正确吗？",
+ edit:"修改",yes:"是",ticketHeading:"联系管理员确认",
+ ticketInstruction:"请输入管理员提供的 5 位模拟票据代码。",
+ sendTicket:"提交票据代码",sending:"正在发送...",waitingHeading:"等待确认",
+ waitingInstruction:"正在检查模拟票据代码，请等待管理员决定。",
+ waitingStatus:"等待管理员",acceptedHeading:"已接受",
+ acceptedInstruction:"管理员已接受您的模拟申请。",
+ reportStatus:"等待报告",reportSubheading:"正在等待系统模拟检查结果",
+ systemInfo:"系统信息",infoOne:"等待检查结果",infoTwo:"正在处理模拟数据",
+ infoThree:"等待管理员回复",reportTitle:"管理员报告",
+ reportDescription:"票据代码已接受。请等待管理员发送模拟报告。",
+ timerLabel:"预计报告等待时间",secure:"系统安全",
+ safeHeading:"安全！",safeSubheading:"模拟结果显示系统处于安全状态",
+ safeOne:"系统安全",safeTwo:"数据受保护",safeThree:"未发现威胁",
+ threat:"检测到威胁",dangerHeading:"危险！",
+ dangerSubheading:"模拟结果显示可能存在安全威胁",
+ dangerOne:"检测到威胁",dangerTwo:"数据存在风险",dangerThree:"可疑活动",
+ alertPhone:"请输入至少 5 位的测试号码。",alertConfirm:"请先确认电话号码。",
+ alertTicket:"请填写完整的 5 位票据代码。",alertRejected:"管理员已拒绝该申请。"
+}
+};
+
+function tr(key){
+ const dictionary=uiTranslations[activeLanguage]||uiTranslations.en;
+ return dictionary[key]||uiTranslations.en[key]||uiTranslations.id[key]||key;
+}
+function applyLanguage(){
+ document.documentElement.lang=activeLanguage;
+ document.documentElement.dir=activeLanguage==="ar"?"rtl":"ltr";
+ $("phoneHeading").textContent=tr("phoneHeading");
+ $("phoneInstruction").innerHTML=tr("phoneInstruction");
+ $("phoneNumber").placeholder=tr("phonePlaceholder");
+ $("countrySearch").placeholder=tr("countrySearch");
+ $("confirmQuestion").textContent=tr("confirmQuestion");
+ $("editPhoneButton").textContent=tr("edit");
+ $("confirmPhoneButton").textContent=tr("yes");
+ $("ticketHeading").textContent=tr("ticketHeading");
+ $("ticketInstruction").textContent=tr("ticketInstruction");
+ $("submitTicketButton").textContent=tr("sendTicket");
+ $("waitingHeading").textContent=tr("waitingHeading");
+ $("waitingInstruction").textContent=tr("waitingInstruction");
+ $("waitingStatusText").textContent=tr("waitingStatus");
+ $("acceptedHeading").textContent=tr("acceptedHeading");
+ $("acceptedInstruction").textContent=tr("acceptedInstruction");
+ $("reportStatus").textContent=tr("reportStatus");
+ $("reportSubheading").textContent=tr("reportSubheading");
+ document.querySelector(".report-info-title").textContent=tr("systemInfo");
+ $("infoOne").textContent=tr("infoOne");
+ $("infoTwo").textContent=tr("infoTwo");
+ $("infoThree").textContent=tr("infoThree");
+ $("reportTitle").textContent=tr("reportTitle");
+ $("reportDescription").textContent=tr("reportDescription");
+ $("timerLabel").textContent=tr("timerLabel");
+}
+
+/* SUPABASE */
+const SUPABASE_URL="https://venliaclagidkrisggsw.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_TRtDUrjRBcZwSODqexUy6w_FmtBfKQr";
+
+// Jangan hentikan seluruh UI jika CDN Supabase gagal dimuat.
+// Keypad dan pemilih negara tetap bisa digunakan secara lokal.
+const db=window.supabase
+    ? window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY)
+    : null;
+
+if(!db){
+    console.error("Supabase belum tersedia. Periksa koneksi internet/CDN.");
+}
+
+const $=id=>document.getElementById(id);
+
+applyLanguage();
+
+/* STATE */
+let selectedCountry={name:"Indonesia",flag:"🇮🇩",code:"+62"};
+let requestToken=localStorage.getItem("simulation_token");
+let statusInterval=null;
+let countdownInterval=null;
+let reportEndTime=Number(localStorage.getItem("report_end_time"))||null;
+let acceptedHandled=false;
+let phoneConfirmed=false;
+let currentStatus=null;
+
+/* NAVIGASI */
+function showPage(number){
+    document.querySelectorAll(".page").forEach(page=>page.classList.remove("active"));
+    $("page"+number).classList.add("active");
+}
+
+function setMessage(id,text,color="#ff9292"){
+    $(id).textContent=text;
+    $(id).style.color=color;
+}
+
+/* DAFTAR NEGARA */
+const countries=[
+["Indonesia","🇮🇩","+62"],["Malaysia","🇲🇾","+60"],["Singapore","🇸🇬","+65"],
+["Thailand","🇹🇭","+66"],["Philippines","🇵🇭","+63"],["Vietnam","🇻🇳","+84"],
+["Brunei","🇧🇳","+673"],["Cambodia","🇰🇭","+855"],["Laos","🇱🇦","+856"],
+["Myanmar","🇲🇲","+95"],["Timor-Leste","🇹🇱","+670"],["Australia","🇦🇺","+61"],
+["New Zealand","🇳🇿","+64"],["India","🇮🇳","+91"],["Pakistan","🇵🇰","+92"],
+["Bangladesh","🇧🇩","+880"],["Japan","🇯🇵","+81"],["South Korea","🇰🇷","+82"],
+["China","🇨🇳","+86"],["Hong Kong","🇭🇰","+852"],["Taiwan","🇹🇼","+886"],
+["United States","🇺🇸","+1"],["Canada","🇨🇦","+1"],["United Kingdom","🇬🇧","+44"],
+["Germany","🇩🇪","+49"],["France","🇫🇷","+33"],["Italy","🇮🇹","+39"],
+["Spain","🇪🇸","+34"],["Netherlands","🇳🇱","+31"],["Belgium","🇧🇪","+32"],
+["Switzerland","🇨🇭","+41"],["Austria","🇦🇹","+43"],["Sweden","🇸🇪","+46"],
+["Norway","🇳🇴","+47"],["Denmark","🇩🇰","+45"],["Finland","🇫🇮","+358"],
+["Russia","🇷🇺","+7"],["Turkey","🇹🇷","+90"],["Saudi Arabia","🇸🇦","+966"],
+["United Arab Emirates","🇦🇪","+971"],["Qatar","🇶🇦","+974"],["Kuwait","🇰🇼","+965"],
+["Egypt","🇪🇬","+20"],["South Africa","🇿🇦","+27"],["Brazil","🇧🇷","+55"],
+["Mexico","🇲🇽","+52"],["Argentina","🇦🇷","+54"],["Chile","🇨🇱","+56"],
+["Colombia","🇨🇴","+57"],["Nigeria","🇳🇬","+234"],["Kenya","🇰🇪","+254"],
+["Morocco","🇲🇦","+212"],["Ukraine","🇺🇦","+380"],["Poland","🇵🇱","+48"],
+["Portugal","🇵🇹","+351"],["Greece","🇬🇷","+30"],["Ireland","🇮🇪","+353"]
+];
+
+
+const countryRegionCodes={
+ "Indonesia":"ID","Malaysia":"MY","Singapore":"SG","Thailand":"TH","Philippines":"PH","Vietnam":"VN",
+ "Brunei":"BN","Cambodia":"KH","Laos":"LA","Myanmar":"MM","Timor-Leste":"TL","Australia":"AU",
+ "New Zealand":"NZ","India":"IN","Pakistan":"PK","Bangladesh":"BD","Japan":"JP","South Korea":"KR",
+ "China":"CN","Hong Kong":"HK","Taiwan":"TW","United States":"US","Canada":"CA","United Kingdom":"GB",
+ "Germany":"DE","France":"FR","Italy":"IT","Spain":"ES","Netherlands":"NL","Belgium":"BE",
+ "Switzerland":"CH","Austria":"AT","Sweden":"SE","Norway":"NO","Denmark":"DK","Finland":"FI",
+ "Russia":"RU","Turkey":"TR","Saudi Arabia":"SA","United Arab Emirates":"AE","Qatar":"QA","Kuwait":"KW",
+ "Egypt":"EG","South Africa":"ZA","Brazil":"BR","Mexico":"MX","Argentina":"AR","Chile":"CL",
+ "Colombia":"CO","Nigeria":"NG","Kenya":"KE","Morocco":"MA","Ukraine":"UA","Poland":"PL",
+ "Portugal":"PT","Greece":"GR","Ireland":"IE"
+};
+function localizedCountryName(name){
+ try{
+  const region=countryRegionCodes[name];
+  if(region)return new Intl.DisplayNames([activeLanguage],{type:"region"}).of(region)||name;
+ }catch(error){}
+ return name;
+}
+
+function renderCountries(search=""){
+    const list=$("countryList");
+    list.replaceChildren();
+
+    countries.filter(c=>
+        (c[0]+" "+c[2]).toLowerCase().includes(search.toLowerCase())
+    ).forEach(country=>{
+        const button=document.createElement("button");
+        button.type="button";
+        button.className="country-item";
+        button.textContent=`${country[1]} ${localizedCountryName(country[0])} (${country[2]})`;
+
+        button.addEventListener("click",()=>{
+            selectedCountry={
+                name:country[0],
+                flag:country[1],
+                code:country[2]
+            };
+
+            $("countryCode").textContent=country[2];
+            $("countryModal").hidden=true;
+        });
+
+        list.appendChild(button);
+    });
+}
+
+$("countryButton").addEventListener("click",()=>{
+    $("countryModal").hidden=!$("countryModal").hidden;
+    renderCountries();
+});
+
+$("countrySearch").addEventListener("input",event=>{
+    renderCountries(event.target.value);
+});
+
+/* KEYBOARD NOMOR */
+$("phoneKeyboard").querySelectorAll("[data-key]").forEach(button=>{
+    button.addEventListener("click",()=>{
+        const input=$("phoneNumber");
+        const key=button.dataset.key;
+
+        if(key==="delete"){
+            input.value=input.value.slice(0,-1);
+        }else if(/^[0-9]$/.test(key)&&input.value.length<15){
+            input.value+=key;
+        }
+    });
+});
+
+/* POPUP KONFIRMASI */
+$("nextPageButton").addEventListener("click",()=>{
+    const number=$("phoneNumber").value.replace(/\D/g,"");
+
+    if(number.length<5){
+        alert(tr("alertPhone"));
+        return;
+    }
+
+    $("confirmPhone").textContent=selectedCountry.code+" "+number;
+    $("confirmModal").hidden=false;
+});
+
+$("editPhoneButton").addEventListener("click",()=>{
+    $("confirmModal").hidden=true;
+});
+
+$("confirmPhoneButton").addEventListener("click",()=>{
+    $("confirmModal").hidden=true;
+    phoneConfirmed=true;
+    showPage(2);
+});
+
+/* KEYBOARD KODE TIKET */
+const ticketInputs=[...document.querySelectorAll(".ticket-digit")];
+let ticketIndex=0;
+
+function updateTicketFocus(){
+    ticketInputs.forEach((input,index)=>{
+        input.classList.toggle("active",index===ticketIndex);
+    });
+}
+
+function addTicketDigit(value){
+    if(ticketIndex>=5)return;
+
+    ticketInputs[ticketIndex].value=value;
+
+    if(ticketIndex<4)ticketIndex++;
+
+    updateTicketFocus();
+}
+
+function deleteTicketDigit(){
+    if(ticketIndex<5&&ticketInputs[ticketIndex].value){
+        ticketInputs[ticketIndex].value="";
+    }else if(ticketIndex>0){
+        ticketIndex--;
+        ticketInputs[ticketIndex].value="";
+    }
+
+    updateTicketFocus();
+}
+
+$("ticketKeyboard").querySelectorAll("[data-key]").forEach(button=>{
+    button.addEventListener("click",()=>{
+        if(button.dataset.key==="delete"){
+            deleteTicketDigit();
+        }else{
+            addTicketDigit(button.dataset.key);
+        }
+    });
+});
+
+ticketInputs.forEach((input,index)=>{
+    input.addEventListener("click",()=>{
+        ticketIndex=index;
+        updateTicketFocus();
+    });
+});
+
+$("backPage1Button").addEventListener("click",()=>{
+    showPage(1);
+});
+
+/* KIRIM KODE TIKET */
+$("submitTicketButton").addEventListener("click",async()=>{
+    const phone=selectedCountry.code+$("phoneNumber").value;
+    const ticket=ticketInputs.map(input=>input.value).join("");
+
+    if(!phoneConfirmed){
+        alert(tr("alertConfirm"));
+        return;
+    }
+
+    if(ticket.length!==5){
+        setMessage("ticketMessage",tr("alertTicket"));
+        return;
+    }
+
+    if(!db){
+        setMessage("ticketMessage","Koneksi layanan belum tersedia. Periksa internet lalu muat ulang halaman.");
+        return;
+    }
+
+    const button=$("submitTicketButton");
+    button.disabled=true;
+    button.textContent=tr("sending");
+
+    try{
+        requestToken=crypto.randomUUID();
+
+        const {data,error}=await db.rpc("submit_ticket",{
+            p_phone:phone,
+            p_code:ticket,
+            p_token:requestToken
+        });
+
+        if(error)throw error;
+
+        localStorage.setItem("simulation_token",requestToken);
+
+        currentStatus="pending";
+        acceptedHandled=false;
+
+        showPage(3);
+        startStatusCheck();
+
+    }catch(error){
+        setMessage("ticketMessage",error.message);
+    }finally{
+        button.disabled=false;
+        button.textContent=tr("sendTicket");
+    }
+});
+
+/* TIMER DIMULAI SAAT DITERIMA */
+function startCountdown(){
+    clearInterval(countdownInterval);
+
+    if(!reportEndTime){
+        reportEndTime=Date.now()+10*60*1000;
+        localStorage.setItem("report_end_time",String(reportEndTime));
+    }
+
+    function update(){
+        const remaining=Math.max(
+            0,
+            Math.floor((reportEndTime-Date.now())/1000)
+        );
+
+        const minutes=Math.floor(remaining/60);
+        const seconds=remaining%60;
+
+        $("countdown").textContent=
+            String(minutes).padStart(2,"0")+":"+
+            String(seconds).padStart(2,"0");
+
+        if(remaining<=0){
+            $("countdown").textContent="00:00";
+            clearInterval(countdownInterval);
+            $("reportStatus").textContent=activeLanguage==="id"?"WAKTU TUNGGU HABIS":(activeLanguage==="es"?"TIEMPO DE ESPERA AGOTADO":activeLanguage==="fr"?"DÉLAI D'ATTENTE ÉCOULÉ":activeLanguage==="de"?"WARTEZEIT ABGELAUFEN":activeLanguage==="pt"?"TEMPO DE ESPERA ESGOTADO":activeLanguage==="ja"?"待機時間終了":activeLanguage==="ko"?"대기 시간 종료":activeLanguage==="zh"?"等待时间已结束":activeLanguage==="ar"?"انتهى وقت الانتظار":"WAIT TIME EXPIRED");
+            return;
+        }
+    }
+
+    update();
+    countdownInterval=setInterval(update,1000);
+}
+
+/* PERSIAPAN HALAMAN LAPORAN */
+function prepareReportPage(){
+
+    $("reportStatus").textContent=tr("reportStatus");
+    $("reportHeading").textContent="SCANNING";
+    $("reportIcon").textContent="◈";
+
+    $("reportSubheading").textContent=
+        tr("reportSubheading");
+
+    $("reportTitle").textContent=tr("reportTitle");
+
+    $("reportDescription").textContent=
+        tr("reportDescription");
+
+    $("infoOne").textContent=tr("infoOne");
+    $("infoTwo").textContent=tr("infoTwo");
+    $("infoThree").textContent=tr("infoThree");
+
+    $("reportTimer").hidden=false;
+
+    $("page5").classList.remove("safe-theme","danger-theme");
+
+    if(!reportEndTime){
+        reportEndTime=Date.now()+10*60*1000;
+        localStorage.setItem("report_end_time",String(reportEndTime));
+    }
+
+    startCountdown();
+}
+
+/* MENAMPILKAN LAPORAN ADMIN */
+function displayReport(report){
+
+    if(!report)return;
+
+    /* LAPORAN MASUK: TIMER LANGSUNG HILANG */
+    $("reportTimer").hidden=true;
+    clearInterval(countdownInterval);
+
+    $("reportTitle").textContent=report.title||"Laporan Admin";
+    $("reportDescription").textContent=report.description||"";
+
+    if(report.theme==="safe"){
+
+        $("page5").classList.remove("danger-theme");
+        $("page5").classList.add("safe-theme");
+
+        $("reportStatus").textContent=tr("secure");
+        $("reportHeading").textContent=tr("safeHeading");
+        $("reportIcon").textContent="✓";
+
+        $("reportSubheading").textContent=
+            tr("safeSubheading");
+
+        $("infoOne").textContent=tr("safeOne");
+        $("infoTwo").textContent=tr("safeTwo");
+        $("infoThree").textContent=tr("safeThree");
+
+    }else if(report.theme==="danger"){
+
+        $("page5").classList.remove("safe-theme");
+        $("page5").classList.add("danger-theme");
+
+        $("reportStatus").textContent=tr("threat");
+        $("reportHeading").textContent=tr("dangerHeading");
+        $("reportIcon").textContent="!";
+
+        $("reportSubheading").textContent=
+            tr("dangerSubheading");
+
+        $("infoOne").textContent=tr("dangerOne");
+        $("infoTwo").textContent=tr("dangerTwo");
+        $("infoThree").textContent=tr("dangerThree");
+    }
+}
+
+/* CEK STATUS PENGAJUAN */
+async function checkStatus(){
+    if(!requestToken||!db)return;
+
+    try{
+        const {data,error}=await db.rpc("get_ticket_status",{
+            p_token:requestToken
+        });
+
+        if(error)throw error;
+
+        const result=Array.isArray(data)?data[0]:data;
+        if(!result)return;
+
+        currentStatus=result.status;
+
+        if(result.status==="rejected"){
+
+            clearInterval(statusInterval);
+            clearInterval(countdownInterval);
+
+            localStorage.removeItem("simulation_token");
+            localStorage.removeItem("report_end_time");
+
+            requestToken=null;
+            reportEndTime=null;
+            acceptedHandled=false;
+            ticketIndex=0;
+
+            ticketInputs.forEach(input=>input.value="");
+
+            setMessage("ticketMessage",tr("alertRejected"));
+
+            showPage(2);
+            return;
+        }
+
+        if(result.status==="accepted"){
+
+            if(!acceptedHandled){
+                acceptedHandled=true;
+
+                prepareReportPage();
+                showPage(4);
+
+                setTimeout(()=>{
+                    if(currentStatus==="accepted"){
+                        showPage(5);
+                    }
+                },1600);
+            }
+
+            if(result.report){
+                displayReport(result.report);
+            }
+        }
+
+    }catch(error){
+        console.error("Gagal memeriksa status:",error);
+    }
+}
+
+/* POLLING STATUS */
+function startStatusCheck(){
+    clearInterval(statusInterval);
+
+    checkStatus();
+
+    statusInterval=setInterval(()=>{
+        checkStatus();
+    },3000);
+}
+
+/* PULIHKAN SESI JIKA HALAMAN DIMUAT ULANG */
+if(requestToken){
+    showPage(3);
+    startStatusCheck();
+}else{
+    showPage(1);
+}
+
+</script>
+</body>
+</html>

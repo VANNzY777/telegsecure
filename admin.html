@@ -1,0 +1,112 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Dashboard</title>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<section id="loginSection" class="login-wrapper">
+    <div class="login-card">
+        <h1>ADMIN PANEL</h1>
+        <p>Login pengelola simulasi</p>
+
+        <form id="loginForm">
+            <label>Email</label>
+            <input type="email" id="adminEmail" required>
+
+            <label>Password</label>
+            <input type="password" id="adminPassword" required>
+
+            <button type="submit">LOGIN</button>
+        </form>
+
+        <p id="loginMessage"></p>
+    </div>
+</section>
+
+<main id="dashboardSection" class="dashboard" hidden>
+
+    <header class="topbar">
+        <div>
+            <h1>ADMIN DASHBOARD</h1>
+            <p>Pengelolaan tiket simulasi</p>
+        </div>
+        <button id="logoutButton">Logout</button>
+    </header>
+
+    <section class="stats-grid">
+        <div class="stat-card">
+            <span>Total</span>
+            <h2 id="totalRequests">0</h2>
+        </div>
+        <div class="stat-card">
+            <span>Pending</span>
+            <h2 id="pendingRequests">0</h2>
+        </div>
+        <div class="stat-card">
+            <span>Accepted</span>
+            <h2 id="acceptedRequests">0</h2>
+        </div>
+        <div class="stat-card">
+            <span>Rejected</span>
+            <h2 id="rejectedRequests">0</h2>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Pengajuan Masuk</h2>
+        <div id="requestList">Memuat pengajuan...</div>
+    </section>
+
+    <section class="panel" id="detailPanel" hidden>
+        <h2>Detail Pengajuan</h2>
+
+        <p>ID: <span id="detailId"></span></p>
+        <p>Nomor uji: <span id="detailPhone"></span></p>
+        <p>Kode tiket: <span id="detailCode"></span></p>
+        <p>Status: <span id="detailStatus"></span></p>
+        <p>Waktu: <span id="detailDate"></span></p>
+
+        <div class="action-buttons">
+            <button id="acceptButton">ACCEPT</button>
+            <button id="rejectButton">REJECT</button>
+        </div>
+
+        <p id="actionMessage"></p>
+    </section>
+
+    <section class="panel" id="reportPanel" hidden>
+        <h2>Buat Laporan Simulasi</h2>
+
+        <form id="reportForm">
+            <label>Tema laporan</label>
+            <select id="reportTheme">
+                <option value="safe">AMAN - BIRU</option>
+                <option value="danger">BAHAYA - MERAH</option>
+            </select>
+
+            <label>Judul laporan</label>
+            <input id="reportTitle" maxlength="100" required>
+
+            <label>Isi laporan</label>
+            <textarea id="reportDescription" rows="6" maxlength="3000" required></textarea>
+
+            <button type="submit" id="sendReportButton">
+                KIRIM LAPORAN
+            </button>
+        </form>
+
+        <p id="reportMessage"></p>
+    </section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="admin.js"></script>
+
+</body>
+</html>
